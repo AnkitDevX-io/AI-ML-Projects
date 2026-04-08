@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Event - {{ event.event_type }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .video-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-camera-video"></i> Event Details
+            </span>
+            <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if event %}
+        <div class="row">
+            <!-- Video Player -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-play-circle"></i> {{ event.event_type }}
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="video-container">
+                            {% if event.has_cloud %}
+                            <!-- Cloudinary Video -->
+                            <video controls class="w-100" controlsList="nodownload">
+                                <source src="{{ event.cloud_url }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <div class="text-center mt-2 mb-2">
+                                <a href="{{ event.cloud_url }}" target="_blank" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-cloud-arrow-down"></i> Open Cloud Video
+                                </a>
+                            </div>
+                            {% elif event.has_local %}
+                            <!-- Local Video -->
+                            <video controls class="w-100">
+                                <source src="{{ url_for('serve_video', filename=event.file_path.split('/')[-1]) }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <div class="alert alert-warning mt-2 mx-3 mb-3">
+                                <i class="bi bi-exclamation-triangle"></i> 
+                                Playing from local storage. Cloud upload may be pending.
+                            </div>
+                            {% else %}
+                            <div class="alert alert-danger m-3">
+                                <i class="bi bi-exclamation-octagon"></i> 
+                                Video file not found (neither cloud nor local).
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Information -->
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle"></i> Event Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Event ID</h6>
+                            <p class="mb-0"><strong>#{{ event.id }}</strong></p>
+                        </div>
+
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Event Type</h6>
+                            <p class="mb-0"><strong>{{ event.event_type }}</strong></p>
+                        </div>
+
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Timestamp</h6>
+                            <p class="mb-0">
+                                <i class="bi bi-calendar3"></i> {{ event.timestamp }}
+                            </p>
+                        </div>
+
+                        {% if event.camera_id %}
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Camera</h6>
+                            <p class="mb-0">
+                                <i class="bi bi-camera"></i> {{ event.camera_id }}
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Upload Status</h6>
+                            {% if event.upload_status == 'uploaded' %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-cloud-check"></i> Uploaded to Cloud
+                            </span>
+                            {% elif event.upload_status == 'pending' %}
+                            <span class="badge bg-warning">
+                                <i class="bi bi-cloud-arrow-up"></i> Upload Pending
+                            </span>
+                            {% elif event.upload_status == 'failed' %}
+                            <span class="badge bg-danger">
+                                <i class="bi bi-cloud-slash"></i> Upload Failed
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="bi bi-hdd"></i> Local Only
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Storage Location</h6>
+                            <div>
+                                {% if event.has_cloud %}
+                                <span class="badge bg-primary me-1">
+                                    <i class="bi bi-cloud"></i> Cloud
+                                </span>
+                                {% endif %}
+                                {% if event.has_local %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-hdd-fill"></i> Local
+                                </span>
+                                {% endif %}
+                                {% if not event.has_cloud and not event.has_local %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> Not Found
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if event.cloud_url %}
+                        <div class="info-card mb-3">
+                            <h6 class="text-muted mb-2">Cloud URL</h6>
+                            <small class="text-break">
+                                <a href="{{ event.cloud_url }}" target="_blank">
+                                    {{ event.cloud_url[:50] }}...
+                                </a>
+                            </small>
+                        </div>
+                        {% endif %}
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 mt-4">
+                            {% if event.upload_status in ['pending', 'failed'] and event.has_local %}
+                            <form action="{{ url_for('retry_upload', event_id=event.id) }}" method="POST">
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="bi bi-arrow-clockwise"></i> Retry Cloud Upload
+                                </button>
+                            </form>
+                            {% endif %}
+
+                            {% if event.has_cloud %}
+                            <a href="{{ event.cloud_url }}" download class="btn btn-primary">
+                                <i class="bi bi-download"></i> Download Video
+                            </a>
+                            {% elif event.has_local %}
+                            <a href="{{ url_for('serve_video', filename=event.file_path.split('/')[-1]) }}" 
+                               download class="btn btn-primary">
+                                <i class="bi bi-download"></i> Download Video
+                            </a>
+                            {% endif %}
+
+                            <form action="{{ url_for('delete_event', event_id=event.id) }}" 
+                                  method="POST" 
+                                  onsubmit="return confirm('Are you sure you want to delete this event? This action cannot be undone.');">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-trash"></i> Delete Event
+                                </button>
+                            </form>
+
+                            <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-octagon"></i> Event not found.
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

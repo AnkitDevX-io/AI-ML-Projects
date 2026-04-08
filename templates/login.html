@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Access | AI Surveillance Control</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0a0e27;
+      color: #00ff41;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background grid */
+    .grid-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    /* Scanning line effect */
+    .scan-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ff41, transparent);
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+      box-shadow: 0 0 20px #00ff41;
+    }
+
+    @keyframes scan {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    /* Main container */
+    .login-container {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 450px;
+    }
+
+    /* Terminal-style header */
+    .terminal-header {
+      background: rgba(10, 14, 39, 0.95);
+      border: 2px solid #00ff41;
+      border-bottom: none;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+    }
+
+    .terminal-title {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .terminal-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .terminal-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid #00ff41;
+    }
+
+    .btn-close { background: #ff0000; }
+    .btn-minimize { background: #ffff00; }
+    .btn-maximize { background: #00ff41; }
+
+    /* Login box */
+    .login-box {
+      background: rgba(10, 14, 39, 0.98);
+      border: 2px solid #00ff41;
+      border-top: none;
+      padding: 40px 30px;
+      box-shadow: 
+        0 0 30px rgba(0, 255, 65, 0.3),
+        inset 0 0 50px rgba(0, 255, 65, 0.05);
+      position: relative;
+    }
+
+    /* System info banner */
+    .system-banner {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+    }
+
+    .system-banner h1 {
+      font-size: 1.8rem;
+      color: #00ff41;
+      text-shadow: 0 0 10px #00ff41;
+      margin-bottom: 5px;
+      letter-spacing: 3px;
+    }
+
+    .system-banner .subtitle {
+      font-size: 0.85rem;
+      color: #00ff41;
+      opacity: 0.7;
+    }
+
+    .system-banner .status {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 15px;
+      background: rgba(0, 255, 65, 0.1);
+      border: 1px solid #00ff41;
+      font-size: 0.75rem;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.5; }
+    }
+
+    /* Alert messages */
+    .alert {
+      background: rgba(255, 0, 0, 0.1);
+      border: 1px solid #ff0000;
+      color: #ff0000;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      text-align: center;
+      animation: alertPulse 1s ease-out;
+    }
+
+    @keyframes alertPulse {
+      0% { transform: scale(0.95); opacity: 0; }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .alert.success {
+      background: rgba(0, 255, 65, 0.1);
+      border-color: #00ff41;
+      color: #00ff41;
+    }
+
+    /* Form styling */
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #00ff41;
+    }
+
+    .form-label::before {
+      content: '> ';
+      color: #00ff41;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      color: #00ff41;
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px 12px 45px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #00ff41;
+      color: #00ff41;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      background: rgba(0, 255, 65, 0.05);
+      box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+      border-color: #00ff41;
+    }
+
+    .form-input::placeholder {
+      color: rgba(0, 255, 65, 0.4);
+    }
+
+    /* Password toggle */
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      color: #00ff41;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: opacity 0.3s;
+    }
+
+    .password-toggle:hover {
+      opacity: 0.7;
+    }
+
+    /* Login button */
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: transparent;
+      border: 2px solid #00ff41;
+      color: #00ff41;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 255, 65, 0.2);
+      transition: left 0.3s;
+    }
+
+    .btn-login:hover::before {
+      left: 0;
+    }
+
+    .btn-login:hover {
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+      text-shadow: 0 0 10px #00ff41;
+    }
+
+    .btn-login:active {
+      transform: scale(0.98);
+    }
+
+    /* System info footer */
+    .system-info {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(0, 255, 65, 0.3);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .info-item {
+      padding: 10px;
+      background: rgba(0, 255, 65, 0.05);
+      border: 1px solid rgba(0, 255, 65, 0.3);
+    }
+
+    .info-item i {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      color: #00ff41;
+      font-weight: bold;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(0, 255, 65, 0.3);
+      border-top-color: #00ff41;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Bottom timestamp */
+    .timestamp {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.7rem;
+      color: rgba(0, 255, 65, 0.5);
+    }
+
+    /* Glitch effect for title */
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+
+    .system-banner h1:hover {
+      animation: glitch 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background effects -->
+  <div class="grid-background"></div>
+  <div class="scan-line"></div>
+
+  <!-- Main container -->
+  <div class="login-container">
+    <!-- Terminal header -->
+    <div class="terminal-header">
+      <div class="terminal-title">
+        <i class="bi bi-terminal-fill"></i>
+        <span>SURVEILLANCE_CONTROL_v2.0</span>
+      </div>
+      <div class="terminal-buttons">
+        <div class="terminal-btn btn-close"></div>
+        <div class="terminal-btn btn-minimize"></div>
+        <div class="terminal-btn btn-maximize"></div>
+      </div>
+    </div>
+
+    <!-- Login box -->
+    <div class="login-box">
+      <!-- System banner -->
+      <div class="system-banner">
+        <h1>SECURE ACCESS</h1>
+        <p class="subtitle">AI-POWERED SURVEILLANCE CONTROL SYSTEM</p>
+        <div class="status">
+          <i class="bi bi-shield-lock-fill"></i> SYSTEM ONLINE
+        </div>
+      </div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert {{ 'success' if category == 'success' else '' }}">
+              <i class="bi bi-{{ 'exclamation-triangle-fill' if category == 'danger' else 'check-circle-fill' }}"></i>
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Login form -->
+      <form method="POST" action="/login" id="loginForm">
+        <!-- Username -->
+        <div class="form-group">
+          <label class="form-label">OPERATOR ID</label>
+          <div class="input-wrapper">
+            <i class="bi bi-person-badge-fill input-icon"></i>
+            <input 
+              type="text" 
+              class="form-input" 
+              name="username" 
+              placeholder="Enter authorized username"
+              required
+              autofocus
+            >
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label">ACCESS CODE</label>
+          <div class="input-wrapper">
+            <i class="bi bi-key-fill input-icon"></i>
+            <input 
+              type="password" 
+              class="form-input" 
+              name="password"
+              id="password"
+              placeholder="Enter secure access code"
+              required
+            >
+            <i class="bi bi-eye-fill password-toggle" id="toggleIcon" onclick="togglePassword()"></i>
+          </div>
+        </div>
+
+        <!-- Login button -->
+        <button type="submit" class="btn-login" id="loginBtn">
+          <i class="bi bi-shield-check"></i> AUTHENTICATE
+        </button>
+      </form>
+
+      <!-- System info -->
+      <div class="system-info">
+        <div class="info-item">
+          <i class="bi bi-camera-video-fill"></i>
+          <div class="info-value">MULTI-CAM</div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-cloud-check-fill"></i>
+          <div class="info-value">CLOUD SYNC</div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-cpu-fill"></i>
+          <div class="info-value">AI DETECT</div>
+        </div>
+      </div>
+
+      <!-- Timestamp -->
+      <div class="timestamp">
+        SESSION: <span id="timestamp"></span> | IP: 127.0.0.1 | PORT: 5000
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Live timestamp
+    function updateTimestamp() {
+      const now = new Date();
+      const timestamp = now.toLocaleString('en-US', { 
+        hour12: false,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      document.getElementById('timestamp').textContent = timestamp;
+    }
+    updateTimestamp();
+    setInterval(updateTimestamp, 1000);
+
+    // Password toggle
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('toggleIcon');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('bi-eye-fill');
+        toggleIcon.classList.add('bi-eye-slash-fill');
+      } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('bi-eye-slash-fill');
+        toggleIcon.classList.add('bi-eye-fill');
+      }
+    }
+
+    // Form submission
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      const btn = document.getElementById('loginBtn');
+      btn.innerHTML = '<span class="spinner"></span> AUTHENTICATING...';
+      btn.disabled = true;
+    });
+  </script>
+</body>
+</html>

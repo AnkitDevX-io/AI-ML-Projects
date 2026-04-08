@@ -1,0 +1,15 @@
+person
+bicycle
+car
+motorbike
+bus
+truck
+traffic light
+fire hydrant
+stop sign
+bench
+dog
+cat
+bottle
+chair
+tvmonitor
